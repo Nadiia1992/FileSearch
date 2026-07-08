@@ -3,14 +3,14 @@ using System;
 using System.Text;
 using System.IO;
 using System.Windows.Forms;
-using System.Diagnostics.Eventing.Reader;
+
 
 namespace FileSearch
 {
     public partial class Form1 : Form
     {
         ManualResetEvent event_for_suspend1 = new ManualResetEvent(true);
-        ManualResetEvent event_for_stop1 = new ManualResetEvent(false);
+        private CancellationTokenSource cancelTokSrc;
         public SynchronizationContext uiContext;
 
 
@@ -44,19 +44,21 @@ namespace FileSearch
                 MessageBox.Show("Виберіть диск!");
                 return;
             }
+            cancelTokSrc = new CancellationTokenSource();
+            CancellationToken ct = cancelTokSrc.Token;
 
             string Path = disk.SelectedItem.ToString();
             string Mask = file.Text;
             string Text = wordInDisk.Text;
             bool recursive = checkBox1.Checked;
 
-            event_for_stop1.Reset();
             event_for_suspend1.Set();
 
-            Thread th1 = new Thread(() =>
+            Task.Run(() =>
             {
                 try
                 {
+                    ct.ThrowIfCancellationRequested();
 
                     if (Path[Path.Length - 1] != '\\')
                         Path += '\\';
@@ -94,37 +96,41 @@ namespace FileSearch
                     uiContext.Post(d => labelResult.Text = $"Усього оброблено файлів: {count}.", null);
 
                 }
+                catch (OperationCanceledException)
+                {
+  
+                    uiContext.Post(d => labelResult.Text = "Пошук скасовано.", null);
+                }
 
                 catch (Exception ex)
                 {
                     uiContext.Post(d => MessageBox.Show(ex.Message), null);
                 }
-            });
-
-            th1.IsBackground = true;
-            th1.Start();
+            }, ct);
         }
 
         ulong FindTextInFiles(Regex regText, DirectoryInfo di, Regex regMask)
         {
             ulong processed = 0;
             FileInfo[] files = null;
-            try 
-            { 
+            try
+            {
                 files = di.GetFiles();
-            } 
-            catch 
-            { 
-                return 0; 
+            }
+            catch
+            {
+                return 0;
             }
 
             foreach (FileInfo f in files)
             {
-               
-                if (event_for_stop1.WaitOne(0)) return processed;
                 event_for_suspend1.WaitOne();
-
                 
+                if (cancelTokSrc.Token.IsCancellationRequested)
+                {
+                    throw new OperationCanceledException();
+                }
+
                 processed++;
                 uiContext.Post(d => labelResult.Text = $"Оброблено файлів: {processed}", null);
 
@@ -132,7 +138,7 @@ namespace FileSearch
                 {
                     ListViewItem current = null;
 
-                   
+
                     uiContext.Send(d => {
                         current = new ListViewItem(f.Name);
                         current.SubItems.Add(f.DirectoryName);
@@ -144,7 +150,7 @@ namespace FileSearch
 
                     bool found = false;
 
-          
+
                     if (regText != null)
                     {
                         try
@@ -159,7 +165,7 @@ namespace FileSearch
                     }
                     else found = true;
 
-                    
+
                     if (!found)
                     {
                         uiContext.Post(d => listView1.Items.Remove(current), null);
@@ -187,7 +193,10 @@ namespace FileSearch
 
             foreach (DirectoryInfo sub in dirs)
             {
-                if (event_for_stop1.WaitOne(0)) break;
+                if (cancelTokSrc.Token.IsCancellationRequested)
+                {
+                    throw new OperationCanceledException();
+                }
                 count += SearchRecursive(sub, regText, regMask);
             }
 
@@ -197,7 +206,12 @@ namespace FileSearch
 
         private void button2_Click(object sender, EventArgs e)
         {
-            event_for_stop1.Set();
+            if (cancelTokSrc != null)
+            {
+                cancelTokSrc.Cancel();
+                event_for_suspend1.Set();
+                button3.Text = "Призупинити";
+            }
         }
 
         private void button3_Click(object sender, EventArgs e)
@@ -209,7 +223,7 @@ namespace FileSearch
             }
             else
                 event_for_suspend1.Set();
-            
+
         }
 
         private void file_TextChanged(object sender, EventArgs e)
@@ -222,7 +236,14 @@ namespace FileSearch
         {
 
         }
+        private void label1_Click(object sender, EventArgs e)
+        {
 
+        }
+        private void label3_Click(object sender, EventArgs e)
+        {
+
+        }
         private void checkBox1_CheckedChanged(object sender, EventArgs e)
         {
         }

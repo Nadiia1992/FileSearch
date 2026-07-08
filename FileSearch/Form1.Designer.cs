@@ -45,29 +45,37 @@
             // label1
             // 
             label1.AutoSize = true;
+            label1.Font = new Font("Segoe UI", 9F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 238);
+            label1.ForeColor = Color.Snow;
             label1.Location = new Point(12, 25);
             label1.Name = "label1";
-            label1.Size = new Size(45, 20);
+            label1.Size = new Size(49, 20);
             label1.TabIndex = 0;
             label1.Text = "Файл";
+            label1.Click += label1_Click;
             // 
             // label2
             // 
             label2.AutoSize = true;
+            label2.Font = new Font("Segoe UI", 9F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 238);
+            label2.ForeColor = Color.Snow;
             label2.Location = new Point(165, 25);
             label2.Name = "label2";
-            label2.Size = new Size(182, 20);
+            label2.Size = new Size(197, 20);
             label2.TabIndex = 1;
             label2.Text = "Слово або фраза у файлі";
             // 
             // label3
             // 
             label3.AutoSize = true;
+            label3.Font = new Font("Segoe UI", 9F, FontStyle.Bold | FontStyle.Italic, GraphicsUnit.Point, 238);
+            label3.ForeColor = SystemColors.ButtonHighlight;
             label3.Location = new Point(466, 25);
             label3.Name = "label3";
-            label3.Size = new Size(51, 20);
+            label3.Size = new Size(54, 20);
             label3.TabIndex = 2;
             label3.Text = "Диски";
+            label3.Click += label3_Click;
             // 
             // file
             // 
@@ -140,7 +148,7 @@
             // 
             checkBox1.AutoSize = true;
             checkBox1.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 238);
-            checkBox1.ForeColor = Color.Navy;
+            checkBox1.ForeColor = Color.MidnightBlue;
             checkBox1.Location = new Point(606, 103);
             checkBox1.Name = "checkBox1";
             checkBox1.Size = new Size(120, 24);
@@ -151,6 +159,7 @@
             // 
             // listView1
             // 
+            listView1.BackColor = SystemColors.MenuBar;
             listView1.Location = new Point(12, 139);
             listView1.Name = "listView1";
             listView1.Size = new Size(909, 329);
@@ -161,6 +170,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.SlateGray;
             ClientSize = new Size(933, 480);
             Controls.Add(listView1);
             Controls.Add(checkBox1);
