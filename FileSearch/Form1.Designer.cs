@@ -52,7 +52,6 @@
             label1.Size = new Size(49, 20);
             label1.TabIndex = 0;
             label1.Text = "Файл";
-            label1.Click += label1_Click;
             // 
             // label2
             // 
@@ -75,7 +74,6 @@
             label3.Size = new Size(54, 20);
             label3.TabIndex = 2;
             label3.Text = "Диски";
-            label3.Click += label3_Click;
             // 
             // file
             // 
@@ -83,7 +81,6 @@
             file.Name = "file";
             file.Size = new Size(135, 27);
             file.TabIndex = 3;
-            file.TextChanged += file_TextChanged;
             // 
             // wordInDisk
             // 
@@ -91,7 +88,7 @@
             wordInDisk.Name = "wordInDisk";
             wordInDisk.Size = new Size(280, 27);
             wordInDisk.TabIndex = 0;
-            wordInDisk.TextChanged += wordInDisk_TextChanged;
+           
             // 
             // disk
             // 
@@ -100,7 +97,7 @@
             disk.Name = "disk";
             disk.Size = new Size(111, 28);
             disk.TabIndex = 4;
-            disk.SelectedIndexChanged += disk_SelectedIndexChanged;
+            
             // 
             // button1
             // 
@@ -141,8 +138,6 @@
             labelResult.Name = "labelResult";
             labelResult.Size = new Size(0, 20);
             labelResult.TabIndex = 8;
-            labelResult.ForeColorChanged += labelResult_ForeColorChanged;
-            labelResult.Click += label4_Click;
             // 
             // checkBox1
             // 
@@ -155,7 +150,7 @@
             checkBox1.TabIndex = 9;
             checkBox1.Text = "Підкатологи";
             checkBox1.UseVisualStyleBackColor = true;
-            checkBox1.CheckedChanged += checkBox1_CheckedChanged;
+            
             // 
             // listView1
             // 

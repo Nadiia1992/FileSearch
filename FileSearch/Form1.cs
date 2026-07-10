@@ -34,6 +34,8 @@ namespace FileSearch
 
             foreach (string d in astrLogicalDrives)
                 disk.Items.Add(d);
+
+            checkBox1.Checked = true;
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -70,7 +72,7 @@ namespace FileSearch
                         return;
                     }
 
-                    uiContext.Send(d => listView1.Items.Clear(), null);
+                    uiContext.Post(d => listView1.Items.Clear(), null);
 
                     Mask = Mask.Replace(".", @"\.");
                     Mask = Mask.Replace("?", ".");
@@ -88,11 +90,11 @@ namespace FileSearch
 
                     if (recursive)
                     {
-                        count = SearchRecursive(di, regText, regMask);
+                        count = SearchRecursive(di, regText, regMask, ref count);
                     }
                     else
 
-                        count = FindTextInFiles(regText, di, regMask);
+                        count = FindTextInFiles(regText, di, regMask, ref count);
                     uiContext.Post(d => labelResult.Text = $"Усього оброблено файлів: {count}.", null);
 
                 }
@@ -109,9 +111,10 @@ namespace FileSearch
             }, ct);
         }
 
-        ulong FindTextInFiles(Regex regText, DirectoryInfo di, Regex regMask)
+        ulong FindTextInFiles(Regex regText, DirectoryInfo di, Regex regMask, ref ulong processed)
         {
-            ulong processed = 0;
+          
+
             FileInfo[] files = null;
             try
             {
@@ -119,7 +122,7 @@ namespace FileSearch
             }
             catch
             {
-                return 0;
+                return processed;
             }
 
             foreach (FileInfo f in files)
@@ -132,20 +135,23 @@ namespace FileSearch
                 }
 
                 processed++;
-                uiContext.Post(d => labelResult.Text = $"Оброблено файлів: {processed}", null);
-
+                if (processed % 100 == 0)
+                {
+                    ulong currentCount = processed;
+                    uiContext.Post(d => labelResult.Text = $"Оброблено файлів: {currentCount}", null);
+                }
                 if (regMask.IsMatch(f.Name))
                 {
                     ListViewItem current = null;
 
 
-                    uiContext.Send(d => {
+                    uiContext.Post(d => {
                         current = new ListViewItem(f.Name);
                         current.SubItems.Add(f.DirectoryName);
                         current.SubItems.Add(f.Length.ToString());
                         current.SubItems.Add(f.LastWriteTime.ToString());
                         listView1.Items.Add(current);
-                        current.EnsureVisible();
+                        
                     }, null);
 
                     bool found = false;
@@ -177,9 +183,9 @@ namespace FileSearch
 
 
 
-        ulong SearchRecursive(DirectoryInfo di, Regex regText, Regex regMask)
+        ulong SearchRecursive(DirectoryInfo di, Regex regText, Regex regMask, ref ulong count)
         {
-            ulong count = FindTextInFiles(regText, di, regMask);
+            FindTextInFiles(regText, di, regMask, ref count);
             DirectoryInfo[] dirs;
 
             try
@@ -197,7 +203,7 @@ namespace FileSearch
                 {
                     throw new OperationCanceledException();
                 }
-                count += SearchRecursive(sub, regText, regMask);
+                SearchRecursive(sub, regText, regMask, ref count);
             }
 
             return count;
@@ -210,7 +216,7 @@ namespace FileSearch
             {
                 cancelTokSrc.Cancel();
                 event_for_suspend1.Set();
-                button3.Text = "Призупинити";
+                button3.Enabled = false;
             }
         }
 
@@ -222,39 +228,10 @@ namespace FileSearch
                 button3.Text = "Поновити";
             }
             else
+            {
                 event_for_suspend1.Set();
-
-        }
-
-        private void file_TextChanged(object sender, EventArgs e)
-        {
-        }
-        private void wordInDisk_TextChanged(object sender, EventArgs e)
-        {
-        }
-        private void label4_Click(object sender, EventArgs e)
-        {
-
-        }
-        private void label1_Click(object sender, EventArgs e)
-        {
-
-        }
-        private void label3_Click(object sender, EventArgs e)
-        {
-
-        }
-        private void checkBox1_CheckedChanged(object sender, EventArgs e)
-        {
-        }
-
-        private void disk_SelectedIndexChanged(object sender, EventArgs e)
-        {
-        }
-
-        private void labelResult_ForeColorChanged(object sender, EventArgs e)
-        {
-
+                button3.Text = "Призупинити";
+            }
         }
     }
 }
